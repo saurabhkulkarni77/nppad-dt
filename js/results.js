@@ -148,3 +148,61 @@ async function init() {
       `<td class="dim small">${r.source}</td></tr>`).join(""));
 }
 init();
+
+// ---- entire run classification: all twelve models -------------------------
+function escER(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[c]));
+}
+function sgn(x, d = 4) { return (x > 0 ? "+" : "") + fmt(x, d); }
+
+async function initEntireFull() {
+  let E;
+  try { E = await loadJSON("data/entire_run_study.json"); } catch (e) { return; }
+  const P = E.protocol, A = E.averages, L = E.llmArm;
+  document.getElementById("entireFullSplit").textContent =
+    `Split: ${P.nTrain} training runs, ${P.nVal} validation runs, ` +
+    `${P.nTest} held out test runs, seed ${E.seed}; ${P.nChannels} channels; ` +
+    `every score below is per run, on the held out test runs.`;
+  document.getElementById("entireFullTable").innerHTML = tel(
+    ["MODEL", "TEST ACCURACY, PER RUN", "TEST MACRO F1, PER RUN"],
+    E.fullResults.map(r => `<tr><td><b>${escER(r.model)}</b></td>` +
+      `${num(r.accuracy, 4)}${num(r.macroF1, 4)}</tr>`).join(""));
+  const notes = E.fullResults.filter(r => r.note).map(r =>
+    `<p class="dim small">Compute note, ${escER(r.model)}: ${escER(r.note)}</p>`);
+  notes.push(`<p class="dim small">The language model arm: ${escER(L.representation)} ` +
+    `It answered all ${L.nTest} test runs with no training on them; a random ` +
+    `pick among the classes would score ${fmt(L.chanceAccuracy, 4)} accuracy, ` +
+    `so it reads far above chance and far below every trained model.</p>`);
+  document.getElementById("entireFullNotes").innerHTML = notes.join("");
+  const row = (label, acc, f1) =>
+    `<tr><td>${label}</td>${num(acc, 4)}${num(f1, 4)}</tr>`;
+  const srow = (label, acc, f1) =>
+    `<tr><td><b>${label}</b></td><td class="num">${sgn(acc)}</td>` +
+    `<td class="num">${sgn(f1)}</td></tr>`;
+  document.getElementById("entireAvgTable").innerHTML = tel(
+    ["WHAT IS AVERAGED", "MEAN ACCURACY", "MEAN MACRO F1"],
+    row(`ENTIRE RUN, ALL ${A.entireRunAll12.nModels} MODELS (ELEVEN TRAINED PLUS THE ZERO SHOT LLM ARM)`,
+        A.entireRunAll12.meanAccuracy, A.entireRunAll12.meanMacroF1) +
+    row(`ENTIRE RUN, THE EIGHT CORE TRAINED MODELS`,
+        A.entireRunCore8.meanAccuracy, A.entireRunCore8.meanMacroF1) +
+    row(`EARLY TIMESTAMP WINDOWS (t0 = ${A.windowEarlyCore8.setting.t0} s, W = ${A.windowEarlyCore8.setting.W} s, REALISTIC SENSORS), EIGHT CORE MODELS`,
+        A.windowEarlyCore8.meanAccuracy, A.windowEarlyCore8.meanMacroF1) +
+    srow(`DIFFERENCE: ENTIRE RUN MINUS EARLY TIMESTAMP WINDOWS, EIGHT CORE MODELS`,
+        A.diffVsEarlyAccuracy, A.diffVsEarlyMacroF1) +
+    row(`ONSET TIMESTAMP WINDOWS (t0 = ${A.windowOnsetCore8.setting.t0} s, W = ${A.windowOnsetCore8.setting.W} s, ALL SENSORS), EIGHT CORE MODELS`,
+        A.windowOnsetCore8.meanAccuracy, A.windowOnsetCore8.meanMacroF1) +
+    srow(`DIFFERENCE: ENTIRE RUN MINUS ONSET TIMESTAMP WINDOWS, EIGHT CORE MODELS`,
+        A.diffAccuracySubset.diff, A.diffVsOnsetMacroF1));
+  document.getElementById("entireAvgNotes").innerHTML =
+    `<p class="dim small">The onset window runs recorded accuracy for only ` +
+    `${A.windowOnsetCore8.accuracyModels.length} of the eight core models ` +
+    `(${A.windowOnsetCore8.accuracyModels.map(escER).join(", ")}), so the onset ` +
+    `accuracy average and the accuracy difference in the last row are computed ` +
+    `over those same models on both sides; over them, the entire run mean ` +
+    `accuracy is ${fmt(A.diffAccuracySubset.entireRunMeanAccuracy, 4)} against ` +
+    `${fmt(A.diffAccuracySubset.windowMeanAccuracy, 4)} at the onset windows. ` +
+    `The macro F1 averages use all eight core models on both sides.</p>`;
+}
+initEntireFull();

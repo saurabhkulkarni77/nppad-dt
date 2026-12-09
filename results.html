@@ -18,7 +18,9 @@
     plus the Transformer arm added later. Filter the main grid by when the
     window starts, how long it is, and which sensors the model may see. Below
     the grid you can look up what each model predicted for one exact test
-    window, and read the extension, robustness and detection studies.</p>
+    window, and read the extension, robustness and detection studies.
+    At the bottom of the page, the entire run classification scores every
+    model on the whole run instead of a window.</p>
     <p class="dim small" id="splitLine"></p>
   </div>
 
@@ -113,13 +115,61 @@
     <div id="w60Table"></div>
   </div>
 
+  <div class="panel" style="margin-top:14px">
+    <h3>ENTIRE RUN CLASSIFICATION: ALL TWELVE MODELS ON THE FULL RUN</h3>
+    <p class="dim small">Every study above scores a model on one short
+    window cut from a run at a fixed start time. This study changes the
+    question: each model reads a run from its first sample to its last
+    and names the accident once per run. The table holds the eight core
+    trained models, the three deep models added later (PatchTST,
+    Transformer and LSTM), and one language model arm that answered
+    zero shot, with no training on these runs at all. The Early
+    Accuracy page carries the same study for the core models; this is
+    the complete twelve model record.</p>
+    <p class="dim small" id="entireFullSplit"></p>
+    <div id="entireFullTable"></div>
+    <div id="entireFullNotes"></div>
+    <p class="dim small" style="margin-top:10px">Read plainly: with the
+    whole run in view, the transient has had time to express itself, so
+    these scores measure run identification after the fact, not early
+    warning. The curve below makes the timing point directly: scored
+    again after seeing only the first quarter, half and three quarters
+    of each run, the best models are already flat from about a quarter
+    of the run onward. Nothing here rescues the early window question
+    asked at the top of the Early Accuracy page.</p>
+    <img src="entire_run_fraction.png" alt="Accuracy and macro F1 against the observed fraction of each run" style="width:100%;display:block;border:1px solid #ccc;margin-top:10px">
+    <h4 style="margin-top:14px">ON AVERAGE: ENTIRE RUN VERSUS THE TIMESTAMP WINDOWS</h4>
+    <p class="dim small">On average the entire run results are far
+    better than the timestamp based results taken early, at t0 = 20 s,
+    before the accident has started: that is the comparison in the
+    first difference row. Which timestamp the comparison uses decides
+    the answer, so the onset setting is shown too. A window that starts
+    at t0 = 100 s is cut after the accident has begun, and there the
+    window average sits slightly above the entire run average. Both
+    differences are computed over the same eight core trained models,
+    so the model sets match exactly.</p>
+    <div id="entireAvgTable"></div>
+    <div id="entireAvgNotes"></div>
+    <p class="dim small" style="margin-top:10px">WHERE THESE NUMBERS
+    COME FROM. Every number in this panel is read at build time from
+    the entire run study's result files (nppad_entire_run/results.json,
+    results_main.json, results_addendum_2026-11-25_1543CT.json and
+    results_llm_2026-11-25_1007CT.json) and from this site's own main
+    grid data for the window averages, by
+    tools/generate_entire_run_data.py, which checks that the same
+    model carries the same score in every file that lists it before
+    writing anything. Nothing here is typed in by hand.</p>
+  </div>
+
   <div class="note blue" style="margin-top:14px">
     <b>WHERE THESE NUMBERS COME FROM.</b> Every number on this page is read at
     build time from the study's own result files by
     tools/generate_study_data.py, which also
     recomputes the per model scores from the recorded prediction files and
     checks them against the study's tables before writing anything. Nothing
-    here is typed in by hand.
+    here is typed in by hand. The entire run panel at the bottom is built
+    the same way by tools/generate_entire_run_data.py from the entire
+    run study's result files.
   </div>
 
 </div>

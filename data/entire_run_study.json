@@ -180,5 +180,150 @@
   "onsetMacroF1": 0.984,
   "earlyCeilingAcc": 0.2708,
   "earlyCeilingF1": 0.1893
- }
+ },
+ "fullResults": [
+  {
+   "model": "Rocket",
+   "accuracy": 0.9754,
+   "macroF1": 0.9753,
+   "note": null,
+   "arm": "trained"
+  },
+  {
+   "model": "MultiRocket+HYDRA",
+   "accuracy": 0.9754,
+   "macroF1": 0.9752,
+   "note": null,
+   "arm": "trained"
+  },
+  {
+   "model": "Random Forest",
+   "accuracy": 0.9713,
+   "macroF1": 0.9712,
+   "note": null,
+   "arm": "trained"
+  },
+  {
+   "model": "MiniRocket",
+   "accuracy": 0.9631,
+   "macroF1": 0.9625,
+   "note": null,
+   "arm": "trained"
+  },
+  {
+   "model": "PatchTST",
+   "accuracy": 0.9426,
+   "macroF1": 0.9419,
+   "note": "Trained on the full run at half temporal resolution (pairwise mean pooling of the scaled series, effective 20 second sampling, longest run 319 steps), the same documented fallback the study used for its CNN and GRU because full resolution deep training was not feasible on this machine; every non deep model in the table uses full resolution.",
+   "arm": "trained"
+  },
+  {
+   "model": "LogReg+",
+   "accuracy": 0.9303,
+   "macroF1": 0.9304,
+   "note": null,
+   "arm": "trained"
+  },
+  {
+   "model": "Transformer",
+   "accuracy": 0.918,
+   "macroF1": 0.9178,
+   "note": "Trained on the full run at half temporal resolution (pairwise mean pooling of the scaled series, effective 20 second sampling, longest run 319 steps), the same documented fallback the study used for its CNN and GRU because full resolution deep training was not feasible on this machine; every non deep model in the table uses full resolution.",
+   "arm": "trained"
+  },
+  {
+   "model": "CNN",
+   "accuracy": 0.9098,
+   "macroF1": 0.9097,
+   "note": "Trained on the full run at half temporal resolution (pairwise mean pooling of the scaled series, effective 20 second sampling, longest run 319 steps) with the study harness capped at 48 epochs and patience 10 (seeds 2026, 2027, 2028). A timed probe measured roughly 17 to 45 seconds per epoch at half resolution on this machine, and full resolution training did not finish one model in over 40 minutes, so this documented fallback was used; every other model in the table uses full resolution.",
+   "arm": "trained"
+  },
+  {
+   "model": "LogReg",
+   "accuracy": 0.9016,
+   "macroF1": 0.902,
+   "note": null,
+   "arm": "trained"
+  },
+  {
+   "model": "GRU",
+   "accuracy": 0.8689,
+   "macroF1": 0.8657,
+   "note": "Trained on the full run at half temporal resolution (pairwise mean pooling of the scaled series, effective 20 second sampling, longest run 319 steps), primary study seed 2026 only, with a 24 epoch cap and patience 6. A timed probe measured about 167 to 193 seconds per epoch for this model on this machine even at half resolution, so the full three seed, 100 epoch harness was not feasible; this documented fallback was used instead. Every other model in the table uses full resolution and the full recipe.",
+   "arm": "trained"
+  },
+  {
+   "model": "LSTM",
+   "accuracy": 0.7582,
+   "macroF1": 0.7439,
+   "note": "Trained on the full run at half temporal resolution (pairwise mean pooling of the scaled series, effective 20 second sampling, longest run 319 steps), the same documented fallback the study used for its CNN and GRU because full resolution deep training was not feasible on this machine; every non deep model in the table uses full resolution.",
+   "arm": "trained"
+  },
+  {
+   "model": "Claude LLM (zero shot)",
+   "accuracy": 0.291,
+   "macroF1": 0.2452,
+   "note": null,
+   "arm": "llm"
+  }
+ ],
+ "llmArm": {
+  "label": "Claude LLM (zero shot)",
+  "accuracy": 0.291,
+  "macroF1": 0.2452,
+  "chanceAccuracy": 0.0833,
+  "nTest": 244,
+  "representation": "12 channels of the NPPAD LLM window benchmark (P, PSGA, TAVG, THA, TCA, TF, WRCA, WFWA, WSTA, WECS, LVPZ, LSGA); per channel 20 values sampled uniformly across the entire run (indices round(linspace(0, L-1, 20)) of the run's own steps; raw recorded values, 3 significant figures); run step count and duration stated in the prompt; identical prompt template for all 244 test runs; no file name, severity, or label in any prompt"
+ },
+ "averages": {
+  "entireRunAll12": {
+   "nModels": 12,
+   "meanAccuracy": 0.8671,
+   "meanMacroF1": 0.8617
+  },
+  "entireRunCore8": {
+   "nModels": 8,
+   "meanAccuracy": 0.937,
+   "meanMacroF1": 0.9365
+  },
+  "windowOnsetCore8": {
+   "setting": {
+    "t0": 100,
+    "W": 60,
+    "vars": "all"
+   },
+   "nModels": 8,
+   "meanMacroF1": 0.9688,
+   "accuracyModels": [
+    "LogReg",
+    "LogReg+",
+    "Random Forest"
+   ],
+   "meanAccuracy": 0.9444
+  },
+  "windowEarlyCore8": {
+   "setting": {
+    "t0": 20,
+    "W": 60,
+    "vars": "realistic"
+   },
+   "nModels": 8,
+   "meanAccuracy": 0.2736,
+   "meanMacroF1": 0.189
+  },
+  "diffVsOnsetMacroF1": -0.0323,
+  "diffVsEarlyMacroF1": 0.7475,
+  "diffVsEarlyAccuracy": 0.6634,
+  "diffAccuracySubset": {
+   "models": [
+    "LogReg",
+    "LogReg+",
+    "Random Forest"
+   ],
+   "entireRunMeanAccuracy": 0.9344,
+   "windowMeanAccuracy": 0.9444,
+   "diff": -0.01
+  }
+ },
+ "seed": 2026
 }
