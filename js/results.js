@@ -80,9 +80,9 @@ async function init() {
   renderGrid();
 
   document.getElementById("e5Table").innerHTML = tel(
-    ["MODEL", "W (S)", "TEST MACRO F1", "TEST ACCURACY"],
+    ["MODEL", "W (S)", "TEST MACRO F1"],
     SR.e5runs.slice().sort((a, b) => a.model.localeCompare(b.model) || a.W - b.W)
-      .map(r => `<tr><td>${r.model}</td>${num(r.W, 0)}${num(r.macroF1)}${num(r.accuracy)}</tr>`).join(""));
+      .map(r => `<tr><td>${r.model}</td>${num(r.W, 0)}${num(r.macroF1)}</tr>`).join(""));
 
   const tr = SR.transformer, a = tr.architecture;
   document.getElementById("transArch").textContent =
