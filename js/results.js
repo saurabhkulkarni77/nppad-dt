@@ -176,6 +176,21 @@ async function initEntireFull() {
     `pick among the classes would score ${fmt(L.chanceAccuracy, 4)} accuracy, ` +
     `so it reads far above chance and far below every trained model.</p>`);
   document.getElementById("entireFullNotes").innerHTML = notes.join("");
+  if (E.llmStudy) {
+    document.getElementById("entireLlmTable").innerHTML = tel(
+      ["ARM", "MODEL", "PRESENTATION", "RUNS ANSWERED", "ACCURACY", "MACRO F1"],
+      E.llmStudy.map(a => `<tr><td><b>${escER(a.label)}</b></td>` +
+        `<td>${escER(a.model)}</td>` +
+        `<td class="dim small">${escER(a.presentation)}</td>` +
+        `<td class="num">${a.nAnswered} / ${a.nTest}</td>` +
+        `${num(a.accuracy, 4)}${num(a.macroF1, 4)}</tr>`).join(""));
+    document.getElementById("entireLlmNotes").innerHTML =
+      E.llmStudy.map(a => `<p class="dim small">${escER(a.label)}: ` +
+        `${escER(a.representation)}</p>`).join("") +
+      `<p class="dim small">Every arm in this table answered the same ` +
+      `${L.nTest} test runs, zero shot, with no training on them; a random ` +
+      `pick among the classes would score ${fmt(L.chanceAccuracy, 4)} accuracy.</p>`;
+  }
   const row = (label, acc, f1) =>
     `<tr><td>${label}</td>${num(acc, 4)}${num(f1, 4)}</tr>`;
   const srow = (label, acc, f1) =>
@@ -185,6 +200,8 @@ async function initEntireFull() {
     ["WHAT IS AVERAGED", "MEAN ACCURACY", "MEAN MACRO F1"],
     row(`ENTIRE RUN, ALL ${A.entireRunAll12.nModels} MODELS (ELEVEN TRAINED PLUS THE ZERO SHOT LLM ARM)`,
         A.entireRunAll12.meanAccuracy, A.entireRunAll12.meanMacroF1) +
+    (A.entireRunAll13 ? row(`ENTIRE RUN, ALL ${A.entireRunAll13.nModels} MODELS (TWELVE TRAINED PLUS THE ZERO SHOT LLM ARM)`,
+        A.entireRunAll13.meanAccuracy, A.entireRunAll13.meanMacroF1) : "") +
     row(`ENTIRE RUN, THE EIGHT CORE TRAINED MODELS`,
         A.entireRunCore8.meanAccuracy, A.entireRunCore8.meanMacroF1) +
     row(`EARLY TIMESTAMP WINDOWS (t0 = ${A.windowEarlyCore8.setting.t0} s, W = ${A.windowEarlyCore8.setting.W} s, REALISTIC SENSORS), EIGHT CORE MODELS`,

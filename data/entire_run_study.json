@@ -253,6 +253,13 @@
    "arm": "trained"
   },
   {
+   "model": "BiGRU",
+   "accuracy": 0.8279,
+   "macroF1": 0.8236,
+   "note": "Trained on the full run at half temporal resolution (pairwise mean pooling of the scaled series, effective 20 second sampling, longest run 319 steps), primary study seed 2026 only, with a 24 epoch cap and patience 6 \u2014 the study GRU's exact budget and fallback, with bidirectionality as the only change. A timed probe in this run measured about 45 seconds per epoch for this model on this machine at half resolution, so the full three seed, 100 epoch harness was not feasible; this documented fallback was used instead. Every non deep model in the table uses full resolution and the full recipe.",
+   "arm": "trained"
+  },
+  {
    "model": "LSTM",
    "accuracy": 0.7582,
    "macroF1": 0.7439,
@@ -275,6 +282,28 @@
   "nTest": 244,
   "representation": "12 channels of the NPPAD LLM window benchmark (P, PSGA, TAVG, THA, TCA, TF, WRCA, WFWA, WSTA, WECS, LVPZ, LSGA); per channel 20 values sampled uniformly across the entire run (indices round(linspace(0, L-1, 20)) of the run's own steps; raw recorded values, 3 significant figures); run step count and duration stated in the prompt; identical prompt template for all 244 test runs; no file name, severity, or label in any prompt"
  },
+ "llmStudy": [
+  {
+   "label": "Claude \u2014 raw values",
+   "model": "Claude",
+   "presentation": "Raw values: 20 samples per channel spread across the entire run, 3 significant figures",
+   "nTest": 244,
+   "nAnswered": 244,
+   "accuracy": 0.291,
+   "macroF1": 0.2452,
+   "representation": "12 channels of the NPPAD LLM window benchmark (P, PSGA, TAVG, THA, TCA, TF, WRCA, WFWA, WSTA, WECS, LVPZ, LSGA); per channel 20 values sampled uniformly across the entire run (indices round(linspace(0, L-1, 20)) of the run's own steps; raw recorded values, 3 significant figures); run step count and duration stated in the prompt; identical prompt template for all 244 test runs; no file name, severity, or label in any prompt"
+  },
+  {
+   "label": "Claude \u2014 summary statistics",
+   "model": "Claude",
+   "presentation": "Summary statistics per channel over the full run (mean, std, min, max, first, last, slope per step), Health-LLM style",
+   "nTest": 244,
+   "nAnswered": 244,
+   "accuracy": 0.2623,
+   "macroF1": 0.2321,
+   "representation": "Health-LLM-style summary statistics (Kim et al. 2024; the 'stats' arm of the NPPAD LLM window benchmark, build_prompts_lit.py) adapted to the entire run: for each of the same 12 channels (P, PSGA, TAVG, THA, TCA, TF, WRCA, WFWA, WSTA, WECS, LVPZ, LSGA), seven summary statistics computed from the run's full recorded series (all steps, raw recorded values): mean, std, min, max, first, last, and the least-squares slope per 10 s step; 3 significant figures, plain decimal notation (the benchmark's prep_data.fmt); run step count and duration stated in the prompt; identical prompt template for all 244 test runs; no file name, severity, or label in any prompt"
+  }
+ ],
  "averages": {
   "entireRunAll12": {
    "nModels": 12,
@@ -323,6 +352,11 @@
    "entireRunMeanAccuracy": 0.9344,
    "windowMeanAccuracy": 0.9444,
    "diff": -0.01
+  },
+  "entireRunAll13": {
+   "nModels": 13,
+   "meanAccuracy": 0.8641,
+   "meanMacroF1": 0.8588
   }
  },
  "seed": 2026

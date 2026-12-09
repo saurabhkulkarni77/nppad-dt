@@ -116,19 +116,31 @@
   </div>
 
   <div class="panel" style="margin-top:14px">
-    <h3>ENTIRE RUN CLASSIFICATION: ALL TWELVE MODELS ON THE FULL RUN</h3>
+    <h3>ENTIRE RUN CLASSIFICATION: ALL THIRTEEN MODELS ON THE FULL RUN</h3>
     <p class="dim small">Every study above scores a model on one short
     window cut from a run at a fixed start time. This study changes the
     question: each model reads a run from its first sample to its last
     and names the accident once per run. The table holds the eight core
-    trained models, the three deep models added later (PatchTST,
-    Transformer and LSTM), and one language model arm that answered
+    trained models, the deep models added later (PatchTST,
+    Transformer, LSTM and BiGRU), and one language model arm that answered
     zero shot, with no training on these runs at all. The Early
     Accuracy page carries the same study for the core models; this is
-    the complete twelve model record.</p>
+    the complete thirteen model record.</p>
     <p class="dim small" id="entireFullSplit"></p>
     <div id="entireFullTable"></div>
     <div id="entireFullNotes"></div>
+    <h4 style="margin-top:14px">THE LANGUAGE MODEL STUDY: ZERO SHOT ARMS ON THE ENTIRE RUN</h4>
+    <p class="dim small">The main table holds one language model arm.
+    This block is the full language model study of the entire run
+    task: zero shot arms, each answering the same held out test runs
+    with no training on them. Claude reads the raw values in the
+    first arm and per channel summary statistics in the second (the
+    Health LLM style presentation from the window benchmark). A
+    third arm, a second model (Qwen2.5 3B Instruct) run locally on
+    the identical raw prompts as the first arm, is still being
+    computed; its row joins this table when that run completes.</p>
+    <div id="entireLlmTable"></div>
+    <div id="entireLlmNotes"></div>
     <p class="dim small" style="margin-top:10px">Read plainly: with the
     whole run in view, the transient has had time to express itself, so
     these scores measure run identification after the fact, not early
@@ -153,8 +165,10 @@
     <p class="dim small" style="margin-top:10px">WHERE THESE NUMBERS
     COME FROM. Every number in this panel is read at build time from
     the entire run study's result files (nppad_entire_run/results.json,
-    results_main.json, results_addendum_2026-11-25_1543CT.json and
-    results_llm_2026-11-25_1007CT.json) and from this site's own main
+    results_main.json, results_addendum_2026-11-25_1543CT.json,
+    results_llm_2026-11-25_1007CT.json,
+    results_bigru_2026-12-09_0954CT.json and
+    results_llm_stats_2026-12-09_1000CT.json) and from this site's own main
     grid data for the window averages, by
     tools/generate_entire_run_data.py, which checks that the same
     model carries the same score in every file that lists it before

@@ -9,6 +9,9 @@ the executed study scripts:
   ~/workspace/nppad_entire_run/results_main.json   (same base study rows)
   ~/workspace/nppad_entire_run/results_addendum_2026-11-25_1543CT.json
   ~/workspace/nppad_entire_run/results_llm_2026-11-25_1007CT.json
+  ~/workspace/nppad_entire_run/results_bigru_*.json        (2026-12-09)
+  ~/workspace/nppad_entire_run/results_llm_stats_*.json    (2026-12-09)
+  ~/workspace/nppad_entire_run/results_llm_qwen_*.json     (2026-12-09)
 and, for the window based comparison averages, from this site's own
 main grid data file:
   data/study_results.json                          (built by
@@ -17,7 +20,12 @@ Nothing is typed in by hand. The script asserts the shape of every
 source file (eight core models, three addendum deep models, one LLM
 arm, and that the same models carry the same scores in every file
 that lists them) before writing anything, so a changed result file
-fails the build instead of quietly changing the pages.
+fails the build instead of quietly changing the pages. The
+2026-12-09 extension (the BiGRU row and the two added LLM arms) is
+checked the same way: each new score is recomputed from its recorded
+prediction file and must match its result file before anything is
+written. Every pre-existing value is produced by the unchanged code
+above, so the extension cannot move an existing number.
 """
 import json
 from pathlib import Path
@@ -157,6 +165,97 @@ averages = {
     },
 }
 
+# ---- 2026-12-09 extension: BiGRU row + the full LLM study ------------------
+# Added AFTER every pre-existing value above is computed, so nothing
+# already published can move. Each new score is recomputed from its
+# recorded prediction file and must match its result file.
+import glob as _glob
+
+import numpy as _np
+from sklearn.metrics import accuracy_score as _acc
+from sklearn.metrics import f1_score as _f1
+
+
+def _latest(pattern):
+    fs = sorted(_glob.glob(str(STUDY / pattern)))
+    assert fs, f"no file matches {pattern}"
+    return Path(fs[-1])
+
+
+def _recheck(res_file, npz_name, pred_key):
+    """Recompute accuracy / macro F1 from a recorded prediction file
+    and assert they match the result file's stated scores."""
+    z = _np.load(STUDY / npz_name)
+    yt, yp = z["y_test"], z[pred_key]
+    a = float(_acc(yt, yp))
+    f = float(_f1(yt, yp, average="macro", labels=list(range(12)),
+                  zero_division=0))
+    assert close(a, res_file["accuracy"]), (npz_name, a, res_file["accuracy"])
+    assert close(f, res_file["macro_f1"]), (npz_name, f, res_file["macro_f1"])
+    return a, f
+
+
+BIGRU_F = _latest("results_bigru_*.json")
+BIGRU = json.loads(BIGRU_F.read_text())
+assert len(BIGRU["new_results"]) == 1, "BiGRU file must hold one row"
+brow = BIGRU["new_results"][0]
+assert brow["model"] == "BiGRU", "BiGRU row misnamed"
+_recheck(brow, BIGRU_F.name.replace("results_", "predictions_")
+         .replace(".json", ".npz"), "pred_BiGRU")
+full.append({"model": "BiGRU", "accuracy": r4(brow["accuracy"]),
+             "macroF1": r4(brow["macro_f1"]), "note": brow.get("note"),
+             "arm": "trained"})
+full.sort(key=lambda r: -r["macroF1"])
+assert len(full) == 13, "the full table must now hold thirteen models"
+averages["entireRunAll13"] = {
+    "nModels": len(full),
+    "meanAccuracy": r4(mean([r["accuracy"] for r in full])),
+    "meanMacroF1": r4(mean([r["macroF1"] for r in full])),
+}
+
+STATS_F = _latest("results_llm_stats_*.json")
+STATS = json.loads(STATS_F.read_text())
+_recheck(STATS, STATS_F.name.replace("results_", "predictions_")
+         .replace(".json", ".npz"), "pred")
+assert STATS["n_test"] == SRC["protocol"]["n_test"], "arm test size changed"
+assert close(STATS["chance_accuracy"], LLM["chance_accuracy"]), "chance differs"
+llm_study = [
+    {"label": "Claude — raw values", "model": "Claude",
+     "presentation": "Raw values: 20 samples per channel spread "
+                     "across the entire run, 3 significant figures",
+     "nTest": LLM["n_test"], "nAnswered": LLM["n_answered"],
+     "accuracy": r4(LLM["accuracy"]), "macroF1": r4(LLM["macro_f1"]),
+     "representation": LLM["representation"]},
+    {"label": "Claude — summary statistics", "model": "Claude",
+     "presentation": "Summary statistics per channel over the full "
+                     "run (mean, std, min, max, first, last, slope "
+                     "per step), Health-LLM style",
+     "nTest": STATS["n_test"], "nAnswered": STATS["n_answered"],
+     "accuracy": r4(STATS["accuracy"]), "macroF1": r4(STATS["macro_f1"]),
+     "representation": STATS["representation"]},
+]
+# The Qwen2.5 3B local arm joins the block automatically once its
+# results file exists; while the run is still computing there is no
+# file and the block carries the completed arms only.
+_qwen_fs = sorted(_glob.glob(str(STUDY / "results_llm_qwen_*.json")))
+if _qwen_fs:
+    QWEN_F = Path(_qwen_fs[-1])
+    QWEN = json.loads(QWEN_F.read_text())
+    _recheck(QWEN, QWEN_F.name.replace("results_", "predictions_")
+             .replace(".json", ".npz"), "pred")
+    assert QWEN["n_test"] == SRC["protocol"]["n_test"], "arm test size changed"
+    assert close(QWEN["chance_accuracy"], LLM["chance_accuracy"]), \
+        "chance differs"
+    llm_study.append(
+        {"label": "Qwen2.5 3B Instruct — raw values (local)",
+         "model": "Qwen2.5 3B Instruct (GGUF Q4_K_M, local llama.cpp)",
+         "presentation": "Raw values: the identical prompts as the "
+                         "Claude raw arm, one call per run",
+         "nTest": QWEN["n_test"], "nAnswered": QWEN["n_answered"],
+         "accuracy": r4(QWEN["accuracy"]),
+         "macroF1": r4(QWEN["macro_f1"]),
+         "representation": QWEN["representation"]})
+
 out = {
     "protocol": {
         "nRuns": SRC["protocol"]["n_runs"],
@@ -198,6 +297,7 @@ out = {
         "nTest": LLM["n_test"],
         "representation": LLM["representation"],
     },
+    "llmStudy": llm_study,
     "averages": averages,
     "seed": SRC["seed"],
 }
