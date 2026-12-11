@@ -137,8 +137,14 @@
     first arm and per channel summary statistics in the second (the
     Health LLM style presentation from the window benchmark). A
     third arm, a second model (Qwen2.5 3B Instruct) run locally on
-    the identical raw prompts as the first arm, is still being
-    computed; its row joins this table when that run completes.</p>
+    the identical raw prompts as the first arm, completed on
+    2026-12-11 and its row is in this table. Read plainly, the
+    local 3B model lands well below both Claude arms on the same
+    prompts: its accuracy sits only slightly above the random pick
+    level among the twelve classes, and its macro F1 is far below
+    either Claude arm, so no win is claimed for it. What the arm
+    shows is the gap between a small local model and Claude on this
+    zero shot task, not a competitive score.</p>
     <div id="entireLlmTable"></div>
     <div id="entireLlmNotes"></div>
     <p class="dim small" style="margin-top:10px">Read plainly: with the
@@ -167,8 +173,9 @@
     the entire run study's result files (nppad_entire_run/results.json,
     results_main.json, results_addendum_2026-11-25_1543CT.json,
     results_llm_2026-11-25_1007CT.json,
-    results_bigru_2026-12-09_0954CT.json and
-    results_llm_stats_2026-12-09_1000CT.json) and from this site's own main
+    results_bigru_2026-12-09_0954CT.json,
+    results_llm_stats_2026-12-09_1000CT.json and
+    results_llm_qwen_2026-12-11_1610CT.json) and from this site's own main
     grid data for the window averages, by
     tools/generate_entire_run_data.py, which checks that the same
     model carries the same score in every file that lists it before
