@@ -302,6 +302,16 @@
    "accuracy": 0.2623,
    "macroF1": 0.2321,
    "representation": "Health-LLM-style summary statistics (Kim et al. 2024; the 'stats' arm of the NPPAD LLM window benchmark, build_prompts_lit.py) adapted to the entire run: for each of the same 12 channels (P, PSGA, TAVG, THA, TCA, TF, WRCA, WFWA, WSTA, WECS, LVPZ, LSGA), seven summary statistics computed from the run's full recorded series (all steps, raw recorded values): mean, std, min, max, first, last, and the least-squares slope per 10 s step; 3 significant figures, plain decimal notation (the benchmark's prep_data.fmt); run step count and duration stated in the prompt; identical prompt template for all 244 test runs; no file name, severity, or label in any prompt"
+  },
+  {
+   "label": "Qwen2.5 3B Instruct \u2014 raw values (local)",
+   "model": "Qwen2.5 3B Instruct (GGUF Q4_K_M, local llama.cpp)",
+   "presentation": "Raw values: the identical prompts as the Claude raw arm, one call per run",
+   "nTest": 244,
+   "nAnswered": 244,
+   "accuracy": 0.1025,
+   "macroF1": 0.0332,
+   "representation": "Identical prompts to the Claude raw entire-run arm (llm_arm/prompt_Rxxx.txt): 12 channels of the NPPAD LLM window benchmark (P, PSGA, TAVG, THA, TCA, TF, WRCA, WFWA, WSTA, WECS, LVPZ, LSGA); per channel 20 values sampled uniformly across the entire run (indices round(linspace(0, L-1, 20)) of the run's own steps; raw recorded values, 3 significant figures); run step count and duration stated in the prompt; one call per run (no batching); no file name, severity, or label in any prompt"
   }
  ],
  "averages": {
